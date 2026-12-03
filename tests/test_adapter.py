@@ -56,6 +56,17 @@ class AdapterTests(unittest.TestCase):
         self.assertNotIn('issues: write', text)
         self.assertNotIn('nightly-red:', text)
 
+    def test_complete_allows_skipped_ancestors_only_after_successful_verdict(self):
+        ci = CI.replace('  tier:\n    needs: [plan, linux]',
+                        '  optional:\n    needs: plan\n    if: ${{ false }}\n    steps:\n      - run: echo skipped\n  tier:\n    needs: [plan, linux, optional]')
+        for final in ('tier', 'determinism'):
+            workflow = ci if final == 'tier' else ci.replace('tier:', 'determinism:').replace('needs: tier', 'needs: determinism')
+            text = adapter(workflow, 'all')
+            complete = text.split('  complete:\n', 1)[1]
+            self.assertIn('    needs: [verify, %s]\n' % final, complete)
+            self.assertIn("    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.%s.result == 'success' }}\n" % final, complete)
+            self.assertIn('    if: ${{ false }}', text)
+
     def test_unknown_or_unavailable_profile_refuses(self):
         with self.assertRaises(ValueError):
             adapter(CI, 'release')
