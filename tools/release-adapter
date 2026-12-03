@@ -83,6 +83,7 @@ jobs:
 '''
     complete = '''  complete:
     needs: [verify, FINAL]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.FINAL.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
