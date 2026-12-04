@@ -43,12 +43,12 @@ jobs:
                 - run: echo plan
             optional:
               needs: plan
-              if: ${{ false }}
+              if: false
               steps:
                 - run: echo skipped
             tier:
               needs: [plan, optional]
-              if: ${{ !cancelled() }}
+              if: true
               steps:
                 - run: echo verdict
           '''
