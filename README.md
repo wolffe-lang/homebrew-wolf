@@ -42,7 +42,7 @@ and that is deliberate. `wolf --version` is stamped by the builder: it
 names the version *and the commit it was built from*.
 
 ```
-wolf 0.2.42 (wolfgang, pin 95e4053)
+wolf 0.2.44 (wolfgang, pin ee205c2)
 paired with lupin 0.1.63 (reference interpreter), pin 5f1f1c949582f53121e4047bc83c86f23ff72240
 ```
 
