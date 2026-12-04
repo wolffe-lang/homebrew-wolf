@@ -10,8 +10,8 @@ class Wolf < Formula
   # a tagged git url, so this build tells the truth.
   url "https://github.com/wolffe-lang/wolf-lang.git",
       using:    :git,
-      tag:      "v0.2.42",
-      revision: "95e4053fc4cb818e18454057bc5557f75d5571c3"
+      tag:      "v0.2.44",
+      revision: "ee205c208a6d39c0b2a247a15fc117e36e67611e"
   license "GPL-3.0-or-later"
   head "https://github.com/wolffe-lang/wolf-lang.git", branch: "trunk"
 
@@ -28,7 +28,7 @@ class Wolf < Formula
   resource "wolf-std" do
     url "https://github.com/wolffe-lang/wolf-std.git",
         using:    :git,
-        revision: "d58f9e1ce3af39b65a1502db21c7e6656b9f2b64"
+        revision: "20e8daba49745fa56d92bfd3d6a3c76de0457f4d"
   end
 
   def install
