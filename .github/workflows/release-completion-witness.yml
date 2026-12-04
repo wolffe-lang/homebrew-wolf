@@ -1,0 +1,133 @@
+name: release completion witness
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release-completion-witness.yml'
+      - 'tools/release-adapter'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shapes:
+    name: generated completion shapes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 183a4e18e63bb1f21cd41a74ff63cb848bc89094
+          path: old-adapter
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3b8c9e75c6b10a919714a19952b8482d4546dfd9
+          path: fixed-adapter
+          persist-credentials: false
+      - name: compare each job with its adapter output
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          from pathlib import Path
+          import re
+          import runpy
+
+          ci = '''name: ci
+          on:
+            workflow_dispatch:
+          jobs:
+            plan:
+              steps:
+                - run: echo plan
+            optional:
+              needs: plan
+              if: ${{ false }}
+              steps:
+                - run: echo skipped
+            tier:
+              needs: [plan, optional]
+              if: ${{ !cancelled() }}
+              steps:
+                - run: echo verdict
+          '''
+          witness = Path('witness/.github/workflows/release-completion-witness.yml').read_text()
+
+          def block(text, job):
+              match = re.search(r'^  ' + re.escape(job) + r':\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)', text, re.M | re.S)
+              if not match:
+                  raise SystemExit('missing job ' + job)
+              return match.group(1)
+
+          for directory, job in [('old-adapter', 'old_complete'), ('fixed-adapter', 'fixed_complete')]:
+              generate = runpy.run_path(directory + '/tools/release-adapter')['adapter']
+              generated = generate(ci, 'full')
+              if block(generated, 'complete') != block(witness, job):
+                  raise SystemExit('completion job differs from adapter: ' + job)
+              print('PASS generated completion matches ' + job)
+          PY
+  verify:
+    needs: shapes
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+    steps:
+      - id: identity
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+  optional:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'This job must be skipped.'
+  tier:
+    needs: [verify, optional]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.optional.result == 'skipped' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The verdict accepts the planned skip.'
+  old_complete:
+    needs: [verify, tier]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tested-sha: ${{ needs.verify.outputs.sha }}
+    steps:
+      - name: complete release profile
+        run: echo 'PROFILE-complete full'
+  fixed_complete:
+    needs: [verify, tier]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.tier.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tested-sha: ${{ needs.verify.outputs.sha }}
+    steps:
+      - name: complete release profile
+        run: echo 'PROFILE-complete full'
+  assert:
+    name: compare completion outcomes
+    needs: [shapes, verify, optional, tier, old_complete, fixed_complete]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    env:
+      SHAPES: ${{ needs.shapes.result }}
+      VERIFY: ${{ needs.verify.result }}
+      OPTIONAL: ${{ needs.optional.result }}
+      TIER: ${{ needs.tier.result }}
+      OLD: ${{ needs.old_complete.result }}
+      FIXED: ${{ needs.fixed_complete.result }}
+      TESTED_SHA: ${{ needs.fixed_complete.outputs.tested-sha }}
+    steps:
+      - name: assert the old skip and fixed success
+        shell: bash
+        run: |
+          set -eu
+          printf 'shapes=%s verify=%s optional=%s tier=%s old=%s fixed=%s tested-sha=%s\n' "$SHAPES" "$VERIFY" "$OPTIONAL" "$TIER" "$OLD" "$FIXED" "$TESTED_SHA"
+          test "$SHAPES" = success
+          test "$VERIFY" = success
+          test "$OPTIONAL" = skipped
+          test "$TIER" = success
+          test "$OLD" = skipped
+          test "$FIXED" = success
+          test "$TESTED_SHA" = "$GITHUB_SHA"
