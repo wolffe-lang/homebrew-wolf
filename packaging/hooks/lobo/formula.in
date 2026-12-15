@@ -5,14 +5,14 @@ class Lobo < Formula
   version "@@VERSION@@"
 
   # A PREBUILT archive, and that is the considered choice, not a shortcut.
-  # lobo is written in wolf, and `wolf-toolchain.toml` pins the compiler by
-  # EXACT identity — `lib-toolchain.sh` compares `wolf --version` against
-  # `wolf 0.2.33 (wolfgang, pin 85dab5d)` and refuses on any drift. A source
-  # formula saying `depends_on "wolf"` would therefore break the day the
-  # wolf formula moves past 0.2.33, and every release after. The published
-  # archive is built from the pin by lobo's own release workflow and is the
-  # byte-identical artifact its learner smoke tests on a clean runner.
+  # lobo is written in wolf. Its release build checks `wolf --version`
+  # against the exact compiler identity in `wolf-toolchain.toml`, so a
+  # source formula using the moving `wolf` formula would break as soon
+  # as their pins differ. This archive is built from lobo's pinned
+  # toolchain and is the same artifact tested by its release workflow.
   on_macos do
+    depends_on macos: :tahoe
+
     on_arm do
       url "https://github.com/wolffe-lang/lobo/releases/download/v@@VERSION@@/lobo-@@VERSION@@-aarch64-apple-darwin.tar.gz"
       sha256 "@@MAC_SHA256@@"
@@ -56,8 +56,13 @@ class Lobo < Formula
       `lobo -v` names the toolchain that built it; #{opt_prefix}/share/doc/lobo/BUILD records
       the same line, the source commit and the pins.
 
-      Prebuilt for macOS arm64 and linux x86-64 — the hosts wolf's release
-      tier serves. windows x86-64 and linux aarch64 are named refusals.
+      Prebuilt for Apple Silicon on macOS 26 or newer and Linux x86-64
+      with glibc 2.39 or newer.
+
+      Before restarting after an upgrade, run `lobo -t -c conf/lobo.conf`.
+      Since 0.1.6, a TCP `control` address must be loopback. Use a loopback
+      address or `unix:<path>`. Stop and start to load the new binary;
+      reload alone keeps the old one running.
     EOS
   end
 

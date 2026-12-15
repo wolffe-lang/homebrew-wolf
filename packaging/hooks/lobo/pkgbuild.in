@@ -18,9 +18,8 @@ url='https://github.com/wolffe-lang/lobo'
 license=('GPL-3.0-or-later')
 # One static-ish binary: the wolf runtime is linked in, so unlike `wolf`
 # itself (which hunts libwolf_rt.a beside current_exe) nothing has to sit
-# next to it. Its ELF NEEDED list is exactly libgcc_s.so.1, libc.so.6 and
-# the loader -- no TLS library, no zlib -- so these two are the whole of it.
-depends=('gcc-libs' 'glibc')
+# next to it. The Linux archive needs glibc 2.39 or newer.
+depends=('gcc-libs' 'glibc>=2.39')
 optdepends=(
     'curl: to fetch a page from the server you just started'
     'nginx: lobo is differentially tested against it; the configs are interchangeable'
@@ -55,7 +54,7 @@ package() {
     # conf/ and html/ are a TEMPLATE, not a live prefix. lobo takes `-p`
     # the way nginx does and the stock config's paths (logs/, html/) are
     # relative to it, so a copy under /etc with an empty /var tree would
-    # be inventing a service layout 0.1.5 does not have -- and the config
+    # be inventing a service layout the release does not have -- and the config
     # would resolve `root html;` against the wrong prefix. The template
     # ships read-only under /usr/share/lobo and lobo-bin.install shows how
     # to make a working copy from it.

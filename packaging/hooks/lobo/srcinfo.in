@@ -7,7 +7,7 @@ pkgbase = lobo-bin
 	arch = x86_64
 	license = GPL-3.0-or-later
 	depends = gcc-libs
-	depends = glibc
+	depends = glibc>=2.39
 	optdepends = curl: to fetch a page from the server you just started
 	optdepends = nginx: lobo is differentially tested against it; the configs are interchangeable
 	provides = lobo=@@VERSION@@

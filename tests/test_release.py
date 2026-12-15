@@ -287,9 +287,9 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(subprocess.run([str(launcher), 'missing'], env=env, capture_output=True).returncode, 127)
 
     def test_lobo_byte_for_byte(self):
-        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.5',
-                            '--offline', '--mac-sha256', '2aa3320da860d0c332c7aac133961a44529cdb3a15697f05ee88f1c851b9191c',
-                            '--linux-sha256', 'b61466c05f757712fa7c0e7d0f7c81aa9f1323d18203e67b7fdf3b71b1e9d1a5', '--check'],
+        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.6',
+                            '--offline', '--mac-sha256', '8271c86379edfccdd58a57cff73490c99c3a591e7d5c7152a0a2305c59415c1d',
+                            '--linux-sha256', 'ce6eabecf8bac7926ebf58207edf076399716fd468141717daa055ae8437c043', '--check'],
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn('PASS packaging-byte-identity', p.stdout)
