@@ -1,7 +1,7 @@
 # homebrew-wolf
 
 Homebrew formulae for the [wolf](https://github.com/wolffe-lang/wolf-lang)
-language, its reference interpreter, and the lobo web server.
+language, its reference interpreter, and other tools written in wolf.
 
 ```sh
 brew trust wolffe-lang/wolf
@@ -27,6 +27,13 @@ read. Trust the tap first and it taps cleanly.
 | `wolf` | the compiler — a compiled systems language with tiered region memory, no lifetime annotations | [wolf-lang](https://github.com/wolffe-lang/wolf-lang) |
 | `lupin` | the reference interpreter, and the compiler's differential oracle | [wolf-interp](https://github.com/wolffe-lang/wolf-interp) |
 | `lobo` | web server with nginx-compatible configs and prefork workers | [lobo](https://github.com/wolffe-lang/lobo) |
+| `molt` | stream editor | [molt](https://github.com/wolffe-lang/molt) |
+| `huddle` | gzip-compatible compression and decompression | [huddle](https://github.com/wolffe-lang/huddle) |
+| `pelt` | POSIX shell | [pelt](https://github.com/wolffe-lang/pelt) |
+
+Install the individual tools with `brew install wolffe-lang/wolf/molt`,
+`brew install wolffe-lang/wolf/huddle`, or `brew install wolffe-lang/wolf/pelt`.
+They use their own command names; they do not replace `sed`, `gzip`, or `sh`.
 
 ## Your first program
 
@@ -42,7 +49,7 @@ and that is deliberate. `wolf --version` is stamped by the builder: it
 names the version *and the commit it was built from*.
 
 ```
-wolf 0.2.45 (wolfgang, pin 0c12ede)
+wolf 0.2.46 (wolfgang, pin 91f9361)
 paired with lupin 0.1.63 (reference interpreter), pin 5f1f1c949582f53121e4047bc83c86f23ff72240
 ```
 
@@ -51,7 +58,7 @@ archive with no `.git` — carries a `+dev` suffix instead. Unverifiable
 is dev. If your `wolf --version` prints a bare version and a pin, the
 binary can tell you exactly what it is.
 
-Each formula's `test` block asserts that, so a formula that would ship
+The wolf and lupin `test` blocks check the release stamp, so a formula that would ship
 an unstamped binary fails before it reaches you.
 
 ## Platform support
@@ -64,6 +71,11 @@ name** — never silently — and the checked tier still runs your program:
 wolf test hello.lu
 ```
 
+The prebuilt `molt`, `huddle`, and `pelt` formulae support Apple Silicon
+on macOS 15 or newer and Linux x86-64 with glibc 2.34 or newer.
+`lobo` requires macOS 26 or newer on Apple Silicon, or glibc 2.39 or newer
+on Linux x86-64.
+
 The per-host ledger is
 [docs/platforms.md](https://github.com/wolffe-lang/wolf-lang/blob/trunk/docs/platforms.md).
 
@@ -72,16 +84,13 @@ The per-host ledger is
 The formula checks answer two different questions.
 
 `doors.yml` runs on every push to `trunk` and every pull request that
-touches a formula: it installs each one on a macOS runner,
-prints its version line, and runs its `test` block. Wolf and lupin are
-source builds; lobo uses its published archive and is also checked on
-Linux. A formula whose
-`tag:` and `revision:` disagree, or whose build breaks at a new tag,
-goes red here instead of in your terminal.
+touches a formula. Its current matrix installs wolf, lupin and lobo on
+macOS and lobo on Linux. The prebuilt tools also have `brew test` blocks
+that check the version and exercise the installed command.
 
-`doors-fresh.yml` runs daily and asks the other question: whether each
-formula still names the current upstream release. A package does not
-break when a version is cut — it quietly keeps serving the old one.
+`doors-fresh.yml` runs daily and compares the published wolf, lupin, and
+lobo packages it tracks against their upstream releases. A package does
+not break when a version is cut — it quietly keeps serving the old one.
 
 ## Reusable tool releases
 
@@ -145,7 +154,7 @@ preserve its complete existing recipes, including the server test.
 
 ```sh
 # Read-only dry run against the published lobo release:
-python3 -I tools/package-bin --product lobo --version 0.1.5 --check
+python3 -I tools/package-bin --product lobo --version 0.1.6 --check
 # Generate files in an explicitly chosen staging directory, never publish:
 python3 -I tools/package-bin --product den --version 0.1.0 --output target/package-stage
 python3 -I tests/test_release.py
