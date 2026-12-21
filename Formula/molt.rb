@@ -2,22 +2,22 @@ class Molt < Formula
   desc "Stream editor written in wolf"
   homepage "https://github.com/wolffe-lang/molt"
   license "GPL-3.0-or-later"
-  version "0.1.0"
+  version "0.1.1"
 
   # Use the upstream executable built with its pinned toolchain.
   on_macos do
     depends_on macos: :sequoia
 
     on_arm do
-      url "https://github.com/wolffe-lang/molt/releases/download/v0.1.0/molt-0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "7565f5fe7001bf10e396af8f80fd2c91bfed197f07a68858673856e2ee6a9ce7"
+      url "https://github.com/wolffe-lang/molt/releases/download/v0.1.1/molt-0.1.1-aarch64-apple-darwin.tar.gz"
+      sha256 "6b4be1e1a5aedd81f2ac36032e86d5680e5416c7813b54adcb0872b7d345090a"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/molt/releases/download/v0.1.0/molt-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "3d0643c7365be79779be14e9d23719eac94c1a61f5fe73dd130d5735df79ae5b"
+      url "https://github.com/wolffe-lang/molt/releases/download/v0.1.1/molt-0.1.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "1d70b80bf8a44a96bec7036544537972a975fa88bc6dabd03626d7a49f72dc0b"
     end
   end
 
