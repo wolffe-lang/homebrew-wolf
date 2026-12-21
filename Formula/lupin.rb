@@ -8,8 +8,8 @@ class Lupin < Formula
   # `0.1.27+dev.unknown`.
   url "https://github.com/wolffe-lang/wolf-interp.git",
       using:    :git,
-      tag:      "v0.1.63",
-      revision: "2becebc40bfb897de99c8e38f972566a5ae3059b"
+      tag:      "v0.1.64",
+      revision: "2c8aa5ec48552e3b2fd4039cad1f23aca50f3bdd"
   license "GPL-3.0-or-later"
   head "https://github.com/wolffe-lang/wolf-interp.git", branch: "trunk"
 
