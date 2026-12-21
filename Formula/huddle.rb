@@ -2,22 +2,22 @@ class Huddle < Formula
   desc "Gzip-compatible compression and decompression written in wolf"
   homepage "https://github.com/wolffe-lang/huddle"
   license "GPL-3.0-or-later"
-  version "0.1.0"
+  version "0.1.1"
 
   # Use the upstream executable built with its pinned toolchain.
   on_macos do
     depends_on macos: :sequoia
 
     on_arm do
-      url "https://github.com/wolffe-lang/huddle/releases/download/v0.1.0/huddle-0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "3a1d2a3eeb7be891077a1b97bc255fada97b7615ab007cb9ca8181aec0572974"
+      url "https://github.com/wolffe-lang/huddle/releases/download/v0.1.1/huddle-0.1.1-aarch64-apple-darwin.tar.gz"
+      sha256 "a42a410190858d6bdb13426a31be0ab10e2fc64267fb66012760c2c90de6b9bf"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/huddle/releases/download/v0.1.0/huddle-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "4c615c1d144cba7d08441634a94af581062ba53befa4efad511b50e510e099d4"
+      url "https://github.com/wolffe-lang/huddle/releases/download/v0.1.1/huddle-0.1.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "6f7ef2d481393ac3dd6a764f72611d80fbc45eaacf04793fc87d84b3e74df43c"
     end
   end
 
