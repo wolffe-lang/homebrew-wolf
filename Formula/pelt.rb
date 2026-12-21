@@ -2,22 +2,22 @@ class Pelt < Formula
   desc "POSIX shell written in wolf"
   homepage "https://github.com/wolffe-lang/pelt"
   license "GPL-3.0-or-later"
-  version "0.1.0"
+  version "0.2.0"
 
   # Use the upstream executable built with its pinned toolchain.
   on_macos do
     depends_on macos: :sequoia
 
     on_arm do
-      url "https://github.com/wolffe-lang/pelt/releases/download/v0.1.0/pelt-0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "be0f4d75cf8993a783fb9e3428df9de9eaaab45ea495b734f2b7cd62b2afe652"
+      url "https://github.com/wolffe-lang/pelt/releases/download/v0.2.0/pelt-0.2.0-aarch64-apple-darwin.tar.gz"
+      sha256 "30e57e8c43b2a1dc40da992b0ca3e7f6f98ef223d4756ae09e936ffa39a1027d"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/pelt/releases/download/v0.1.0/pelt-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "08522652ab59f05579a3ceb6bbdf2f79791e0d5ad4820bc4f1d4c6ac21b76cf3"
+      url "https://github.com/wolffe-lang/pelt/releases/download/v0.2.0/pelt-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "7b7bb8b4bb6753d26ed2fce0c78c48afa6021bb87fdef25de05570fe5309fe90"
     end
   end
 
