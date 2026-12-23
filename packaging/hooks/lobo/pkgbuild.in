@@ -18,8 +18,8 @@ url='https://github.com/wolffe-lang/lobo'
 license=('GPL-3.0-or-later')
 # One static-ish binary: the wolf runtime is linked in, so unlike `wolf`
 # itself (which hunts libwolf_rt.a beside current_exe) nothing has to sit
-# next to it. The Linux archive needs glibc 2.39 or newer.
-depends=('gcc-libs' 'glibc>=2.39')
+# next to it. The Linux archive needs glibc 2.34 or newer.
+depends=('gcc-libs' 'glibc>=2.34')
 optdepends=(
     'curl: to fetch a page from the server you just started'
     'nginx: lobo is differentially tested against it; the configs are interchangeable'

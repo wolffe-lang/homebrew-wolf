@@ -329,9 +329,9 @@ post_upgrade "$2" "$3"
                             self.assertIn(text, out)
 
     def test_lobo_byte_for_byte(self):
-        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.6',
-                            '--offline', '--mac-sha256', '8271c86379edfccdd58a57cff73490c99c3a591e7d5c7152a0a2305c59415c1d',
-                            '--linux-sha256', 'ce6eabecf8bac7926ebf58207edf076399716fd468141717daa055ae8437c043', '--check'],
+        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.7',
+                            '--offline', '--mac-sha256', 'f6e7033cadae83e5bebed51158ded1fe794ed5e8aa5766be1f3dc18aea44d3a9',
+                            '--linux-sha256', '93ea29238ce2ec5564c578ab23238c435f59ccc4932b58a8c1dd5e9220523a1c', '--check'],
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn('PASS packaging-byte-identity', p.stdout)

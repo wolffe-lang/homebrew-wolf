@@ -57,12 +57,14 @@ class Lobo < Formula
       the same line, the source commit and the pins.
 
       Prebuilt for Apple Silicon on macOS 26 or newer and Linux x86-64
-      with glibc 2.39 or newer.
+      with glibc 2.34 or newer.
 
       Before restarting after an upgrade, run `lobo -t -c conf/lobo.conf`.
       Since 0.1.6, a TCP `control` address must be loopback. Use a loopback
-      address or `unix:<path>`. Stop and start to load the new binary;
-      reload alone keeps the old one running.
+      address or `unix:<path>`. Since 0.1.7, a later server block's own
+      `client_max_body_size` and `large_client_header_buffers` apply. Requests
+      that 0.1.6 served can now return 413, 400 or 414. Stop and start to load
+      the new binary; reload alone keeps the old one running.
     EOS
   end
 
