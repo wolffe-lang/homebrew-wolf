@@ -286,6 +286,48 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(subprocess.run([str(launcher), '../outside'], env=env, capture_output=True).returncode, 64)
                 self.assertEqual(subprocess.run([str(launcher), 'missing'], env=env, capture_output=True).returncode, 127)
 
+    def test_lobo_linux_floor(self):
+        for path, expected in (
+            ('Formula/lobo.rb', 'glibc 2.34 or newer'),
+            ('aur/lobo-bin/PKGBUILD', "'glibc>=2.34'"),
+            ('aur/lobo-bin/.SRCINFO', 'depends = glibc>=2.34'),
+            ('README.md', 'glibc 2.34 or newer'),
+        ):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                self.assertIn(expected, text)
+                self.assertNotRegex(text, r'glibc(?:>=| )2\.39')
+
+    def test_lobo_017_upgrade_boundary(self):
+        # Compare only the 0.1.x versions used below; pkgrel is irrelevant
+        # when the other operand is a bare threshold.
+        hook = r'''
+vercmp() {
+    a=${1%%-*}; a=${a##*.}
+    b=${2%%-*}; b=${b##*.}
+    printf '%s\n' "$(( (a > b) - (a < b) ))"
+}
+. "$1"
+post_upgrade "$2" "$3"
+'''
+        recipe = ROOT / 'aur/lobo-bin/lobo-bin.install'
+        (ROOT / 'target').mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target') as tmp:
+            for new, old, shows_note in (
+                ('0.1.7-1', '0.1.6-1', True),
+                ('0.1.7-2', '0.1.7-1', False),
+                ('0.1.6-1', '0.1.7-1', False),
+                ('0.1.6-1', '0.1.5-1', False),
+            ):
+                with self.subTest(new=new, old=old):
+                    out = subprocess.check_output(['/bin/sh', '-c', hook, 'sh', str(recipe), new, old],
+                                                  text=True, env=dict(os.environ, HOME=tmp, SHELL='/bin/sh'))
+                    self.assertEqual('==> From 0.1.7,' in out, shows_note)
+                    if shows_note:
+                        for text in ('client_max_body_size', 'large_client_header_buffers', '413', '400', '414',
+                                     'lobo -t -c conf/lobo.conf'):
+                            self.assertIn(text, out)
+
     def test_lobo_byte_for_byte(self):
         p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.6',
                             '--offline', '--mac-sha256', '8271c86379edfccdd58a57cff73490c99c3a591e7d5c7152a0a2305c59415c1d',
