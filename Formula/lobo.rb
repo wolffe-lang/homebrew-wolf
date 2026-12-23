@@ -2,7 +2,7 @@ class Lobo < Formula
   desc "Web server written in wolf: nginx-compatible configs, prefork workers"
   homepage "https://github.com/wolffe-lang/lobo"
   license "GPL-3.0-or-later"
-  version "0.1.6"
+  version "0.1.7"
 
   # A PREBUILT archive, and that is the considered choice, not a shortcut.
   # lobo is written in wolf. Its release build checks `wolf --version`
@@ -14,15 +14,15 @@ class Lobo < Formula
     depends_on macos: :tahoe
 
     on_arm do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.6/lobo-0.1.6-aarch64-apple-darwin.tar.gz"
-      sha256 "8271c86379edfccdd58a57cff73490c99c3a591e7d5c7152a0a2305c59415c1d"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.7/lobo-0.1.7-aarch64-apple-darwin.tar.gz"
+      sha256 "f6e7033cadae83e5bebed51158ded1fe794ed5e8aa5766be1f3dc18aea44d3a9"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.6/lobo-0.1.6-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "ce6eabecf8bac7926ebf58207edf076399716fd468141717daa055ae8437c043"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.7/lobo-0.1.7-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "93ea29238ce2ec5564c578ab23238c435f59ccc4932b58a8c1dd5e9220523a1c"
     end
   end
 
@@ -57,12 +57,14 @@ class Lobo < Formula
       the same line, the source commit and the pins.
 
       Prebuilt for Apple Silicon on macOS 26 or newer and Linux x86-64
-      with glibc 2.39 or newer.
+      with glibc 2.34 or newer.
 
       Before restarting after an upgrade, run `lobo -t -c conf/lobo.conf`.
       Since 0.1.6, a TCP `control` address must be loopback. Use a loopback
-      address or `unix:<path>`. Stop and start to load the new binary;
-      reload alone keeps the old one running.
+      address or `unix:<path>`. Since 0.1.7, a later server block's own
+      `client_max_body_size` and `large_client_header_buffers` apply. Requests
+      that 0.1.6 served can now return 413, 400 or 414. Stop and start to load
+      the new binary; reload alone keeps the old one running.
     EOS
   end
 

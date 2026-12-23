@@ -73,7 +73,7 @@ wolf test hello.lu
 
 The prebuilt `molt`, `huddle`, and `pelt` formulae support Apple Silicon
 on macOS 15 or newer and Linux x86-64 with glibc 2.34 or newer.
-`lobo` requires macOS 26 or newer on Apple Silicon, or glibc 2.39 or newer
+`lobo` requires macOS 26 or newer on Apple Silicon, or glibc 2.34 or newer
 on Linux x86-64.
 
 The per-host ledger is
@@ -154,7 +154,7 @@ preserve its complete existing recipes, including the server test.
 
 ```sh
 # Read-only dry run against the published lobo release:
-python3 -I tools/package-bin --product lobo --version 0.1.6 --check
+python3 -I tools/package-bin --product lobo --version 0.1.7 --check
 # Generate files in an explicitly chosen staging directory, never publish:
 python3 -I tools/package-bin --product den --version 0.1.0 --output target/package-stage
 python3 -I tests/test_release.py
