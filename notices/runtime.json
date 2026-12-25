@@ -1,0 +1,21 @@
+{
+  "file": "RUNTIME-NOTICES",
+  "generated_by": "wolffe-lang/wolf-lang ci/notices.py, as crates/wolf_rt/notices/RUNTIME-NOTICES",
+  "describes": "Rust 1.97.1 and libc 0.2.189, the inputs of the runtime in each compiler listed",
+  "sha256": "4e38b20c53afb46f20943ee2bc7b9f4340961e72d7f7fee4ca6fdc44f96e8819",
+  "compilers": [
+    "0.2.36",
+    "0.2.37",
+    "0.2.38",
+    "0.2.39",
+    "0.2.40",
+    "0.2.41",
+    "0.2.42",
+    "0.2.43",
+    "0.2.44",
+    "0.2.45",
+    "0.2.46",
+    "0.2.47",
+    "0.2.48"
+  ]
+}
