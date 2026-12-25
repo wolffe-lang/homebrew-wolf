@@ -27,7 +27,7 @@ class @@CLASS@@ < Formula
     bin.mkpath
     (bin/"bore").write launcher.sub("__BORE_BIN_DIR__", (opt_libexec/"boreutils/bin").to_s.shellescape)
     (bin/"bore").chmod 0755
-    doc.install "BUILD.json", "README.md", "CHANGELOG.md", "wolf-toolchain.toml"
+    doc.install "BUILD.json", "README.md", "CHANGELOG.md", "wolf-toolchain.toml"@@BREW_NOTICES@@
   end
 
   def caveats

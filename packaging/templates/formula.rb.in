@@ -20,7 +20,7 @@ class @@CLASS@@ < Formula
 
   def install
     bin.install @@BREW_BINARIES@@
-    doc.install "BUILD.json", "README.md", "CHANGELOG.md", "wolf-toolchain.toml"
+    doc.install "BUILD.json", "README.md", "CHANGELOG.md", "wolf-toolchain.toml"@@BREW_NOTICES@@
   end
 
   test do

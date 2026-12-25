@@ -20,7 +20,7 @@ package() {
 @@AUR_LAUNCHER@@BORE_LAUNCHER
     chmod 755 "$pkgdir/usr/bin/bore"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    for f in BUILD.json README.md CHANGELOG.md wolf-toolchain.toml; do
+@@AUR_NOTICES@@    for f in BUILD.json README.md CHANGELOG.md wolf-toolchain.toml; do
         install -Dm644 "$f" "$pkgdir/usr/share/doc/$pkgname/$f"
     done
 }
