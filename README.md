@@ -113,7 +113,7 @@ rewritten to accommodate the release adapter. Supported profiles are `all`,
 The config names the package manifest, gate workflow and explicit gate profile,
 build argv, installed binary map, version arguments/pattern and smoke argv.
 The version regex must contain a named `version` group. Optional fields are
-`experimental`, `extra_files`, the `provenance_source`/`provenance_function` pair,
+`experimental`, `extra_files`, `notices`, the `provenance_source`/`provenance_function` pair,
 and `version_exemptions`. The
 last field names commands whose compatible operand grammar has no version option;
 each needs an explicit reason, and at least one family version must still be
@@ -128,7 +128,8 @@ and a nonempty `CHANGELOG.md` section headed `## X.Y.Z`. The tool's own complete
 release gate runs first; profiles are repository-specific, not interchangeable.
 Builds fetch the digest-pinned toolchain, verify its actual identity and pack
 reproducible archive headers twice. Archives contain executables, license,
-README, release notes, toolchain pins and `BUILD.json` provenance. Den can request
+README, release notes, toolchain pins, `BUILD.json` provenance and
+`THIRD-PARTY-NOTICES` (below). Den can request
 an inline compiler-provenance literal stamped into an existing documented
 function; the rest of the source file is preserved. Ordinary source builds remain honest
 about an unrecorded compiler rather than embedding a stale version.
@@ -143,6 +144,32 @@ After publication, manually invoke a tool's caller of `tool-public-smoke.yml`.
 That separate read-only workflow checks anonymous API/download access and repeats
 the archived-binary smoke. Lobo retains its current independent release workflow;
 it can adopt this path at a later release.
+
+### Third-party notices
+
+Every program wolf builds contains wolf's runtime library, and with it Rust's
+standard library and the crates inside that. So `tool-release build` writes
+`THIRD-PARTY-NOTICES` into every archive, and both the build and the clean smoke
+refuse an archive without it. The file holds, in order:
+
+1. **The runtime's notices.** They come from `RUNTIME-NOTICES` in the toolchain's
+   own archive when it ships one. Older toolchains do not, so this repository
+   carries the file wolf-lang generates (`crates/wolf_rt/notices/`) as
+   `notices/RUNTIME-NOTICES`; `notices/runtime.json` pins its digest and lists the
+   compilers whose runtime it describes. Any other compiler is refused.
+2. **On Linux, the notices of the C start files**, read from the build image's own
+   gcc and glibc packages. The programs load glibc itself from the system.
+3. **The product's own notices**, if it carries data or code of others: name the
+   files in the optional `notices` list of `release.json`.
+
+`package-bin` reads the archives and installs the file when they have it.
+
+**Releases published before this.** The one exception to leaving a public release
+untouched is adding a notices file: one new asset named
+`NAME-VERSION-THIRD-PARTY-NOTICES.txt`, on a release whose archives lack the file.
+Nothing else about a public release may change: not its archives, their digests,
+its tag, its title or its notes, and no asset is ever replaced or removed. The
+release tool never does this; it is a separate, deliberate step by a person.
 
 ## Prebuilt packaging generators
 
