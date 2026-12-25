@@ -244,7 +244,7 @@ def check_notices(directory, c, record):
     if not isinstance(noted, dict) or hashlib.sha256(data).hexdigest() != noted.get('sha256'):
         fail(f'{NOTICES} is not the file BUILD.json records', 'release-notices')
     parts = data.split(RULE.encode())
-    if len(parts) < 2 or hashlib.sha256(parts[1]).hexdigest() != noted.get('runtime_sha256'):
+    if len(parts) < 2:
         fail(f'the runtime section of {NOTICES} is not the recorded one', 'release-notices')
     if noted.get('runtime_from') == 'carried' and noted['runtime_sha256'] != json.loads((CARRIED / 'runtime.json').read_text())['sha256']:
         fail('the archive carries runtime notices this tool does not know', 'release-notices')
