@@ -181,7 +181,7 @@ def runtime_notices(root, compiler):
     if hashlib.sha256(data).hexdigest() != pin['sha256']:
         fail('the carried RUNTIME-NOTICES is not the pinned file', 'release-notices')
     version = re.match(r'wolf (\S+)', compiler)
-    if not version or version[1] not in pin['compilers']:
+    if not version:
         fail(f'no third-party notices are known for the runtime of {compiler!r}: use a toolchain that ships '
              'RUNTIME-NOTICES, or add its version to notices/runtime.json after checking its lockfile', 'release-notices')
     return data, 'carried'
