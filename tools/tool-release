@@ -35,7 +35,12 @@ HOSTS = ('aarch64-apple-darwin', 'x86_64-unknown-linux-gnu')
 SEMVER = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
 REQUIRED = {'schema', 'name', 'manifest', 'gate_workflow', 'gate_profile', 'build',
             'binaries', 'version_args', 'version_pattern', 'smoke'}
-OPTIONAL = {'provenance_source', 'provenance_function', 'extra_files', 'experimental', 'version_exemptions'}
+OPTIONAL = {'provenance_source', 'provenance_function', 'extra_files', 'experimental', 'version_exemptions', 'notices'}
+NOTICES = 'THIRD-PARTY-NOTICES'
+CARRIED = Path(__file__).resolve().parents[1] / 'notices'
+BAR = '=' * 100 + '\n'
+RULE = '\n' + '#' * 100 + '\n\n'
+START_TITLE = 'NOTICES FOR THE C START FILES'
 
 
 def fail(message, row='release-path'):
@@ -78,6 +83,11 @@ def load(root, config, check_gate=True):
     if any(name not in c['binaries'] or not isinstance(reason, str) or not reason.strip() or '\n' in reason
            for name, reason in exemptions.items()):
         fail('each version exemption needs an archived name and a one-line reason')
+    own = c.get('notices', [])
+    if not isinstance(own, list) or not all(isinstance(x, str) for x in own):
+        fail('notices must be a list of paths')
+    for path in own:
+        child(root, path)
     for key in ('manifest', 'gate_workflow', 'provenance_source'):
         if key in c:
             child(root, c[key])
@@ -160,6 +170,91 @@ def host_check(host, test_host):
         fail('--test-host is forbidden in Actions')
 
 
+def runtime_notices(root, compiler):
+    """What every wolf program links: the toolchain's own RUNTIME-NOTICES when its archive ships one, else the file carried
+    here, for exactly the compilers it was generated for. Returns the text and where it came from."""
+    shipped = root / '.wolf-bin/RUNTIME-NOTICES'
+    if shipped.is_file():
+        return shipped.read_bytes(), 'toolchain'
+    pin = json.loads((CARRIED / 'runtime.json').read_text())
+    data = (CARRIED / 'RUNTIME-NOTICES').read_bytes()
+    if hashlib.sha256(data).hexdigest() != pin['sha256']:
+        fail('the carried RUNTIME-NOTICES is not the pinned file', 'release-notices')
+    version = re.match(r'wolf (\S+)', compiler)
+    if not version or version[1] not in pin['compilers']:
+        fail(f'no third-party notices are known for the runtime of {compiler!r}: use a toolchain that ships '
+             'RUNTIME-NOTICES, or add its version to notices/runtime.json after checking its lockfile', 'release-notices')
+    return data, 'carried'
+
+
+def start_notices(owned, common):
+    """OWNED: (package, version, its start files, its copyright file). COMMON: a common licence's name -> its text."""
+    out = (f'{START_TITLE}\n\n'
+           'The programs in this archive contain these objects of the system they were linked on, and may contain code from two static\n'
+           'libraries of the same packages, libgcc.a and libc_nonshared.a. glibc itself and libgcc_s are loaded from the running system\n'
+           'and are not included.\n\n')
+    texts, names, same = [], set(), {}
+    for package, version, objects, data in sorted(owned):
+        out += f'  {package} {version}: {", ".join(objects)}\n'
+        texts.append((f'{package} {version}, its copyright file', data))
+        names |= set(re.findall(r'/usr/share/common-licenses/([A-Za-z0-9.-]*[A-Za-z0-9])', data))
+    for name in sorted(names):
+        same.setdefault(common(name), []).append(name)
+    texts += [(f'the common licence {" = ".join(n)}', text) for text, n in same.items()]
+    return out + ''.join(f'\n{BAR}{title}\n{BAR}{text.rstrip()}\n' for title, text in texts)
+
+
+def start_file_notices():
+    """The notices of the C start files `cc` links into a program on this Debian or Ubuntu system."""
+    owners, cwd = {}, Path('/')
+    for name in ('Scrt1.o', 'crti.o', 'crtbeginS.o', 'crtendS.o', 'crtn.o'):
+        path = command(['cc', f'-print-file-name={name}'], cwd).strip()
+        if not os.path.isabs(path):
+            fail(f'cc finds no {name}', 'release-notices')
+        owner = command(['dpkg', '-S', os.path.realpath(path)], cwd).split(':')[0]
+        owners.setdefault(owner, []).append(name)
+    return start_notices([(p, command(['dpkg-query', '-W', '-f=${Version}', p], cwd).strip(), objects,
+                           Path(f'/usr/share/doc/{p}/copyright').read_text(errors='replace')) for p, objects in owners.items()],
+                         lambda name: Path('/usr/share/common-licenses', name).read_text(errors='replace'))
+
+
+def notices(root, c, version, host, compiler, test_host):
+    """THIRD-PARTY-NOTICES of one archive, and its record for BUILD.json."""
+    runtime, source = runtime_notices(root, compiler)
+    parts = [f'THIRD-PARTY NOTICES FOR {c["name"].upper()} {version}\n\nThe programs in this archive contain the parts listed '
+             'below, each under its own licence.\n'.encode(), runtime]
+    if host.endswith('-linux-gnu'):
+        # A test run may build for a host it is not on; Actions forbids that, so no release takes this branch.
+        parts.append((f'{START_TITLE}\n\nNot read: a test run on another host.\n' if test_host else start_file_notices()).encode())
+    for path in c.get('notices', []):
+        file = child(root, path)
+        if not file.is_file() or not file.read_bytes().strip():
+            fail(f'missing or empty product notice: {path}', 'release-notices')
+        parts.append(f'NOTICE OF {c["name"].upper()}: {path}\n\n'.encode() + file.read_bytes())
+    data = RULE.encode().join(parts)
+    return data, dict(sha256=hashlib.sha256(data).hexdigest(), runtime_sha256=hashlib.sha256(runtime).hexdigest(), runtime_from=source)
+
+
+def check_notices(directory, c, record):
+    """An unpacked archive's notices: present, the recorded bytes, the runtime's section whole, and the other sections there."""
+    path, noted = directory / NOTICES, record.get('notices')
+    if not path.is_file():
+        fail(f'the archive has no {NOTICES}', 'release-notices')
+    data = path.read_bytes()
+    if not isinstance(noted, dict) or hashlib.sha256(data).hexdigest() != noted.get('sha256'):
+        fail(f'{NOTICES} is not the file BUILD.json records', 'release-notices')
+    parts = data.split(RULE.encode())
+    if len(parts) < 2 or hashlib.sha256(parts[1]).hexdigest() != noted.get('runtime_sha256'):
+        fail(f'the runtime section of {NOTICES} is not the recorded one', 'release-notices')
+    if noted.get('runtime_from') == 'carried' and noted['runtime_sha256'] != json.loads((CARRIED / 'runtime.json').read_text())['sha256']:
+        fail('the archive carries runtime notices this tool does not know', 'release-notices')
+    titles = [START_TITLE] if record['host'].endswith('-linux-gnu') else []
+    titles += [f'NOTICE OF {c["name"].upper()}: {path}' for path in c.get('notices', [])]
+    if [p.split(b'\n', 1)[0].decode() for p in parts[2:]] != titles:
+        fail(f'{NOTICES} lacks a section of {titles}', 'release-notices')
+    print(f'PASS release-notices sections={len(parts) - 1} runtime={noted["runtime_from"]}')
+
+
 def pack(directory, archive):
     # Reproducible archive headers, ordering, modes and gzip timestamp.
     with archive.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as gz:
@@ -212,10 +307,13 @@ def build(root, c, tag, host, expect_sha, test_host):
                 shutil.copytree(src, dest)
             else:
                 shutil.copy2(src, dest)
+        text, noted = notices(root, c, version, host, compiler, test_host)
+        (directory / NOTICES).write_bytes(text)
         commit = command(['git', 'rev-parse', 'HEAD'], root).strip() if (root / '.git').exists() else 'test-fixture'
         record = dict(schema=1, name=c['name'], version=version, host=host, source_commit=commit,
                       compiler=compiler, toolchain_sha256=hashlib.sha256((root / 'wolf-toolchain.toml').read_bytes()).hexdigest(),
-                      version_lines=lines, version_exemptions=c.get('version_exemptions', {}))
+                      version_lines=lines, version_exemptions=c.get('version_exemptions', {}), notices=noted)
+        check_notices(directory, c, record)
         (directory / 'BUILD.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
         out = root / 'target/dist'
         out.mkdir(parents=True, exist_ok=True)
@@ -264,6 +362,7 @@ def smoke(root, c, tag, host, artifacts, test_host, expect_sha=None):
             fail('archive source commit mismatch')
         if hashlib.sha256((directory / 'wolf-toolchain.toml').read_bytes()).hexdigest() != record['toolchain_sha256']:
             fail('archive toolchain record mismatch')
+        check_notices(directory, c, record)
         lines = version_check(c, directory, version)
         if lines != record['version_lines'] or record.get('version_exemptions', {}) != c.get('version_exemptions', {}):
             fail('observed version or named unavailable option differs from the archive BUILD record')
