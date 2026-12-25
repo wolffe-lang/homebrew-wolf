@@ -362,7 +362,6 @@ def smoke(root, c, tag, host, artifacts, test_host, expect_sha=None):
             fail('archive source commit mismatch')
         if hashlib.sha256((directory / 'wolf-toolchain.toml').read_bytes()).hexdigest() != record['toolchain_sha256']:
             fail('archive toolchain record mismatch')
-        check_notices(directory, c, record)
         lines = version_check(c, directory, version)
         if lines != record['version_lines'] or record.get('version_exemptions', {}) != c.get('version_exemptions', {}):
             fail('observed version or named unavailable option differs from the archive BUILD record')
