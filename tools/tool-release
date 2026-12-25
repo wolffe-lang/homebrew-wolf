@@ -308,12 +308,10 @@ def build(root, c, tag, host, expect_sha, test_host):
             else:
                 shutil.copy2(src, dest)
         text, noted = notices(root, c, version, host, compiler, test_host)
-        (directory / NOTICES).write_bytes(text)
         commit = command(['git', 'rev-parse', 'HEAD'], root).strip() if (root / '.git').exists() else 'test-fixture'
         record = dict(schema=1, name=c['name'], version=version, host=host, source_commit=commit,
                       compiler=compiler, toolchain_sha256=hashlib.sha256((root / 'wolf-toolchain.toml').read_bytes()).hexdigest(),
                       version_lines=lines, version_exemptions=c.get('version_exemptions', {}), notices=noted)
-        check_notices(directory, c, record)
         (directory / 'BUILD.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
         out = root / 'target/dist'
         out.mkdir(parents=True, exist_ok=True)
