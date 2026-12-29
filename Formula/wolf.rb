@@ -13,6 +13,7 @@ class Wolf < Formula
       tag:      "v0.2.49",
       revision: "3ef6edd09ecc9867c3df86565f6fb2e0f269da89"
   license "GPL-3.0-or-later"
+  revision 1
   head "https://github.com/wolffe-lang/wolf-lang.git", branch: "trunk"
 
   depends_on "python@3.14" => :build
@@ -38,6 +39,13 @@ class Wolf < Formula
     std_src = buildpath/"wolf-std-src"
     resource("wolf-std").stage(std_src)
     ENV["WOLF_DIST_STD_SRC"] = std_src
+
+    # The pinned release's archive inventory is stricter than a source
+    # build with Homebrew's Rust. Remove this when moving to 0.2.50.
+    unless build.head?
+      inreplace "xtask/src/main.rs", "    if !notices(&check) {",
+               "    if notices_required() && !notices(&check) {"
+    end
 
     # The only build that stamps. It also stages the files that must
     # travel together and smoke-tests the staged tree by compiling and
@@ -108,6 +116,8 @@ class Wolf < Formula
       a release build prints the bare version and its pin, and anything
       else carries a `+dev` suffix.
 
+      The bundled notices describe the official release's Rust; a local build uses your own Rust's libraries.
+
       Native codegen (`wolf build` / `wolf run`) serves macOS arm64 and
       linux x86-64 today. Elsewhere the native tier refuses BY NAME and
       the checked tier still runs your program:
@@ -144,8 +154,9 @@ class Wolf < Formula
     # The assertion that separates a package from a tarball with
     # ceremony: the bare version, no `+dev`, and a pin.
     out = shell_output("#{bin}/wolf --version")
-    assert_match(/^wolf #{Regexp.escape(version.to_s)} \(wolfgang, pin [0-9a-f]{7}\)$/, out.lines.first.chomp)
+    assert_equal "wolf #{version} (wolfgang, pin 3ef6edd)", out.lines.first.chomp
     refute_match(/\+dev/, out)
+    puts out.lines.first
 
     (testpath/"hello.lu").write <<~WOLF
       fn main() {
