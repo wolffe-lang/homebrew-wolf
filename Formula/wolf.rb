@@ -10,11 +10,12 @@ class Wolf < Formula
   # a tagged git url, so this build tells the truth.
   url "https://github.com/wolffe-lang/wolf-lang.git",
       using:    :git,
-      tag:      "v0.2.48",
-      revision: "0962f61a369908a77fffa76163e9b9538c5e3355"
+      tag:      "v0.2.49",
+      revision: "3ef6edd09ecc9867c3df86565f6fb2e0f269da89"
   license "GPL-3.0-or-later"
   head "https://github.com/wolffe-lang/wolf-lang.git", branch: "trunk"
 
+  depends_on "python@3.14" => :build
   depends_on "rust" => :build
 
   # 0.2.27 (s204, ruling #59): the release ships wolf-std as `std/` beside
@@ -32,6 +33,8 @@ class Wolf < Formula
   end
 
   def install
+    # Distribution notices use tomllib. Use the build dependency, not system Python.
+    ENV.prepend_path "PATH", Formula["python@3.14"].opt_libexec/"bin"
     std_src = buildpath/"wolf-std-src"
     resource("wolf-std").stage(std_src)
     ENV["WOLF_DIST_STD_SRC"] = std_src
@@ -86,6 +89,9 @@ class Wolf < Formula
     bash_completion.install staged/"wolf.bash" => "wolf"
 
     doc.install "README.md"
+    doc.install staged/"RUNTIME-NOTICES", staged/"THIRD-PARTY-NOTICES"
+    start_notices = staged/"START-FILE-NOTICES"
+    doc.install start_notices if start_notices.exist?
     # The runtime library carries a linking exception: programs compiled
     # with wolf are yours, under any license you choose.
     doc.install "crates/wolf_rt/LICENSE-EXCEPTION"
@@ -120,6 +126,8 @@ class Wolf < Formula
     # that would notice the install block losing one — which is how the
     # maintainer met the gap, as fish completing `wolf bui<tab>` to
     # something else.
+    assert_path_exists doc/"RUNTIME-NOTICES"
+    assert_path_exists doc/"THIRD-PARTY-NOTICES"
     assert_path_exists man1/"wolf.1"
     man = (man1/"wolf.1").read
     assert_match(/\.TH/, man)
