@@ -38,7 +38,7 @@ class Lobo < Formula
     # working copy rather than pretending to a service layout 0.1.0 does
     # not have yet.
     pkgshare.install "conf", "html"
-    doc.install "BUILD", "GETTING-STARTED.md", "README.md", "CHANGELOG.md"
+    doc.install "BUILD", "GETTING-STARTED.md", "README.md", "CHANGELOG.md"@@BREW_NOTICES@@
     doc.install Dir["docs/*"]
   end
 
@@ -63,7 +63,9 @@ class Lobo < Formula
       Since 0.1.6, a TCP `control` address must be loopback. Use a loopback
       address or `unix:<path>`. Since 0.1.7, a later server block's own
       `client_max_body_size` and `large_client_header_buffers` apply. Requests
-      that 0.1.6 served can now return 413, 400 or 414. Stop and start to load
+      that 0.1.6 served can now return 413, 400 or 414. Since 0.1.8, a request
+      with a carriage return inside a header value is a 400, and `lobo -t`
+      refuses a number that does not fit in 64 bits. Stop and start to load
       the new binary; reload alone keeps the old one running.
     EOS
   end

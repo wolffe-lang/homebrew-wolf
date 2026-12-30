@@ -2,7 +2,7 @@ class Lobo < Formula
   desc "Web server written in wolf: nginx-compatible configs, prefork workers"
   homepage "https://github.com/wolffe-lang/lobo"
   license "GPL-3.0-or-later"
-  version "0.1.7"
+  version "0.1.8"
 
   # A PREBUILT archive, and that is the considered choice, not a shortcut.
   # lobo is written in wolf. Its release build checks `wolf --version`
@@ -14,15 +14,15 @@ class Lobo < Formula
     depends_on macos: :tahoe
 
     on_arm do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.7/lobo-0.1.7-aarch64-apple-darwin.tar.gz"
-      sha256 "f6e7033cadae83e5bebed51158ded1fe794ed5e8aa5766be1f3dc18aea44d3a9"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.8/lobo-0.1.8-aarch64-apple-darwin.tar.gz"
+      sha256 "e1c79fc176312b836acf442ad89a9d5535c95fd0c53c9559ab91f2c023de28d7"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.7/lobo-0.1.7-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "93ea29238ce2ec5564c578ab23238c435f59ccc4932b58a8c1dd5e9220523a1c"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.8/lobo-0.1.8-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "f5729f1398e7d1474ffef0cbf1547896f2968d8e72c88dce9701a5ec3c24a2ff"
     end
   end
 
@@ -38,7 +38,7 @@ class Lobo < Formula
     # working copy rather than pretending to a service layout 0.1.0 does
     # not have yet.
     pkgshare.install "conf", "html"
-    doc.install "BUILD", "GETTING-STARTED.md", "README.md", "CHANGELOG.md"
+    doc.install "BUILD", "GETTING-STARTED.md", "README.md", "CHANGELOG.md", "THIRD-PARTY-NOTICES"
     doc.install Dir["docs/*"]
   end
 
@@ -63,7 +63,9 @@ class Lobo < Formula
       Since 0.1.6, a TCP `control` address must be loopback. Use a loopback
       address or `unix:<path>`. Since 0.1.7, a later server block's own
       `client_max_body_size` and `large_client_header_buffers` apply. Requests
-      that 0.1.6 served can now return 413, 400 or 414. Stop and start to load
+      that 0.1.6 served can now return 413, 400 or 414. Since 0.1.8, a request
+      with a carriage return inside a header value is a 400, and `lobo -t`
+      refuses a number that does not fit in 64 bits. Stop and start to load
       the new binary; reload alone keeps the old one running.
     EOS
   end
