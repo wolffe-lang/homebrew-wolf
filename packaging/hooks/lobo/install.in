@@ -80,4 +80,15 @@ EOF
 
 EOF
     fi
+    if [ "$(vercmp "$1" 0.1.8)" -ge 0 ] && [ "$(vercmp "$2" 0.1.8)" -lt 0 ]; then
+        cat <<'EOF'
+==> From 0.1.8, a request with a carriage return inside a header value is a
+    400, and `lobo -t` refuses a number that does not fit in 64 bits. Run
+    `lobo -t -c conf/lobo.conf` with the new binary, then stop and restart
+    the server now: 0.1.8 fixes faults that let a client's request end a
+    worker of an earlier release, and a reload leaves the old binary running.
+    See /usr/share/doc/lobo-bin/CHANGELOG.md, "Upgrading from 0.1.7".
+
+EOF
+    fi
 }

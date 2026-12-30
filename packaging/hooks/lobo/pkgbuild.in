@@ -71,4 +71,4 @@ package() {
     install -m644 docs/*.md "$pkgdir/usr/share/doc/$pkgname/docs/"
 
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-}
+@@AUR_NOTICES@@}
