@@ -69,7 +69,9 @@ class Lobo < Formula
       start with a setting that decides what a client may get and that it does
       not carry out: `return`, `if`, `rewrite`, `fastcgi_pass`, most forms of
       `try_files`, a location with a regular expression or inside another one.
-      GETTING-STARTED.md says what to do. Stop and start to load
+      GETTING-STARTED.md says what to do. 0.1.10 repairs a fault on Linux:
+      a client that sent several requests on one connection and left without
+      reading could end the process that served it. Stop and start to load
       the new binary; reload alone keeps the old one running.
     EOS
   end

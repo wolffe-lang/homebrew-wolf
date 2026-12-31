@@ -2,7 +2,7 @@ class Lobo < Formula
   desc "Web server written in wolf: nginx-compatible configs, prefork workers"
   homepage "https://github.com/wolffe-lang/lobo"
   license "GPL-3.0-or-later"
-  version "0.1.9"
+  version "0.1.10"
 
   # A PREBUILT archive, and that is the considered choice, not a shortcut.
   # lobo is written in wolf. Its release build checks `wolf --version`
@@ -14,15 +14,15 @@ class Lobo < Formula
     depends_on macos: :tahoe
 
     on_arm do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.9/lobo-0.1.9-aarch64-apple-darwin.tar.gz"
-      sha256 "f942548449bbd6e2d2ab1a3a95f21493dc0c8dc8ac4e546df36fb03b02f51d73"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.10/lobo-0.1.10-aarch64-apple-darwin.tar.gz"
+      sha256 "8de1f2d9abaaba1ac06b7b2c5b50435b642418fdf92c2bb857731cec861a1715"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.9/lobo-0.1.9-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "bf26a099bf66521604e6f3027b84189b16719d17a08c379761a6ba3d78ef8a78"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.10/lobo-0.1.10-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "ebb72b8ad53597f1891ce72333e9b50ac7fba8648eaa560d7190e2ad2253f15c"
     end
   end
 
@@ -69,7 +69,9 @@ class Lobo < Formula
       start with a setting that decides what a client may get and that it does
       not carry out: `return`, `if`, `rewrite`, `fastcgi_pass`, most forms of
       `try_files`, a location with a regular expression or inside another one.
-      GETTING-STARTED.md says what to do. Stop and start to load
+      GETTING-STARTED.md says what to do. 0.1.10 repairs a fault on Linux:
+      a client that sent several requests on one connection and left without
+      reading could end the process that served it. Stop and start to load
       the new binary; reload alone keeps the old one running.
     EOS
   end
