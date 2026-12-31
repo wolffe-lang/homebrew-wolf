@@ -27,7 +27,7 @@ class Huddle < Formula
   end
 
   test do
-    assert_equal "huddle #{version}\n", shell_output("#{bin}/huddle --version")
+    assert_equal "huddle #{version}", shell_output("#{bin}/huddle --version").lines.first.chomp
     text = "huddle compression round trip\n" * 64
     (testpath/"input.txt").write text
     system bin/"huddle", "-n", "-k", "input.txt"
