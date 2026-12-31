@@ -104,4 +104,13 @@ EOF
 
 EOF
     fi
+    if [ "$(vercmp "$1" 0.1.10)" -ge 0 ] && [ "$(vercmp "$2" 0.1.10)" -lt 0 ]; then
+        cat <<'EOF'
+==> 0.1.10 repairs a fault of 0.1.1 to 0.1.9 on Linux: a client that sent
+    several requests on one connection and left without reading could end
+    the process that served it. Stop lobo and start it again; a reload
+    leaves the old binary running.
+
+EOF
+    fi
 }
