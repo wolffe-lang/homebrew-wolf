@@ -328,6 +328,32 @@ post_upgrade "$2" "$3"
                                      'lobo -t -c conf/lobo.conf'):
                             self.assertIn(text, out)
 
+    def test_lobo_019_upgrade_boundary(self):
+        hook = r'''
+vercmp() {
+    a=${1%%-*}; a=${a##*.}
+    b=${2%%-*}; b=${b##*.}
+    printf '%s\n' "$(( (a > b) - (a < b) ))"
+}
+. "$1"
+post_upgrade "$2" "$3"
+'''
+        recipe = ROOT / 'aur/lobo-bin/lobo-bin.install'
+        for new, old, shows_note in (('0.1.9-1', '0.1.8-1', True), ('0.1.9-1', '0.1.5-1', True), ('0.1.9-2', '0.1.9-1', False),
+                                     ('0.1.8-1', '0.1.7-1', False)):
+            with self.subTest(new=new, old=old):
+                out = subprocess.check_output(['/bin/sh', '-c', hook, 'sh', str(recipe), new, old], text=True,
+                                              env=dict(os.environ, SHELL='/bin/sh'))
+                self.assertEqual('==> From 0.1.9,' in out, shows_note)
+                if shows_note:
+                    for text in ('return', 'fastcgi_pass', 'regular expression', 'lobo -t -c conf/lobo.conf', 'Upgrading from 0.1.8'):
+                        self.assertIn(text, out)
+
+    def test_lobo_recipe_does_not_promise_every_nginx_setting(self):
+        for path in ('aur/lobo-bin/PKGBUILD', 'aur/lobo-bin/.SRCINFO'):
+            with self.subTest(path=path):
+                self.assertNotIn('interchangeable', (ROOT / path).read_text())
+
     def test_lobo_018_upgrade_boundary(self):
         hook = r'''
 vercmp() {
@@ -355,9 +381,9 @@ post_upgrade "$2" "$3"
                 self.assertIn('THIRD-PARTY-NOTICES', (ROOT / path).read_text())
 
     def test_lobo_byte_for_byte(self):
-        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.8',
-                            '--offline', '--mac-sha256', 'e1c79fc176312b836acf442ad89a9d5535c95fd0c53c9559ab91f2c023de28d7',
-                            '--linux-sha256', 'f5729f1398e7d1474ffef0cbf1547896f2968d8e72c88dce9701a5ec3c24a2ff', '--check'],
+        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.9',
+                            '--offline', '--mac-sha256', 'f942548449bbd6e2d2ab1a3a95f21493dc0c8dc8ac4e546df36fb03b02f51d73',
+                            '--linux-sha256', 'bf26a099bf66521604e6f3027b84189b16719d17a08c379761a6ba3d78ef8a78', '--check'],
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn('PASS packaging-byte-identity', p.stdout)

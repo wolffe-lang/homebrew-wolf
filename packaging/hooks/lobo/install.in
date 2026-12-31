@@ -91,4 +91,17 @@ EOF
 
 EOF
     fi
+    if [ "$(vercmp "$1" 0.1.9)" -ge 0 ] && [ "$(vercmp "$2" 0.1.9)" -lt 0 ]; then
+        cat <<'EOF'
+==> From 0.1.9, lobo does not start with a setting that decides what a
+    client may get and that lobo does not carry out: `return`, `if`,
+    `rewrite`, `fastcgi_pass`, most forms of `try_files`, a location with a
+    regular expression or inside another one. Earlier releases ignored them
+    without a word, so scripts and hidden files under `root` could be served.
+    Run `lobo -t -c conf/lobo.conf` before you restart, and do not only
+    delete the line it names. A reload leaves the old binary running.
+    See /usr/share/doc/lobo-bin/CHANGELOG.md, "Upgrading from 0.1.8".
+
+EOF
+    fi
 }

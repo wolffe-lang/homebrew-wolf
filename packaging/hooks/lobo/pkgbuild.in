@@ -22,7 +22,7 @@ license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc>=2.34')
 optdepends=(
     'curl: to fetch a page from the server you just started'
-    'nginx: lobo is differentially tested against it; the configs are interchangeable'
+    'nginx: lobo is tested against it; lobo carries out part of its settings and names the others'
 )
 provides=("lobo=$pkgver")
 # `lobo` and `lobo-bin` were both free in the AUR and in the official

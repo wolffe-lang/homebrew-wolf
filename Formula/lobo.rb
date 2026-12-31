@@ -2,7 +2,7 @@ class Lobo < Formula
   desc "Web server written in wolf: nginx-compatible configs, prefork workers"
   homepage "https://github.com/wolffe-lang/lobo"
   license "GPL-3.0-or-later"
-  version "0.1.8"
+  version "0.1.9"
 
   # A PREBUILT archive, and that is the considered choice, not a shortcut.
   # lobo is written in wolf. Its release build checks `wolf --version`
@@ -14,15 +14,15 @@ class Lobo < Formula
     depends_on macos: :tahoe
 
     on_arm do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.8/lobo-0.1.8-aarch64-apple-darwin.tar.gz"
-      sha256 "e1c79fc176312b836acf442ad89a9d5535c95fd0c53c9559ab91f2c023de28d7"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.9/lobo-0.1.9-aarch64-apple-darwin.tar.gz"
+      sha256 "f942548449bbd6e2d2ab1a3a95f21493dc0c8dc8ac4e546df36fb03b02f51d73"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.8/lobo-0.1.8-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "f5729f1398e7d1474ffef0cbf1547896f2968d8e72c88dce9701a5ec3c24a2ff"
+      url "https://github.com/wolffe-lang/lobo/releases/download/v0.1.9/lobo-0.1.9-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "bf26a099bf66521604e6f3027b84189b16719d17a08c379761a6ba3d78ef8a78"
     end
   end
 
@@ -65,7 +65,11 @@ class Lobo < Formula
       `client_max_body_size` and `large_client_header_buffers` apply. Requests
       that 0.1.6 served can now return 413, 400 or 414. Since 0.1.8, a request
       with a carriage return inside a header value is a 400, and `lobo -t`
-      refuses a number that does not fit in 64 bits. Stop and start to load
+      refuses a number that does not fit in 64 bits. Since 0.1.9, lobo does not
+      start with a setting that decides what a client may get and that it does
+      not carry out: `return`, `if`, `rewrite`, `fastcgi_pass`, most forms of
+      `try_files`, a location with a regular expression or inside another one.
+      GETTING-STARTED.md says what to do. Stop and start to load
       the new binary; reload alone keeps the old one running.
     EOS
   end
