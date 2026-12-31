@@ -328,6 +328,27 @@ post_upgrade "$2" "$3"
                                      'lobo -t -c conf/lobo.conf'):
                             self.assertIn(text, out)
 
+    def test_lobo_0110_upgrade_boundary(self):
+        hook = r'''
+vercmp() {
+    a=${1%%-*}; a=${a##*.}
+    b=${2%%-*}; b=${b##*.}
+    printf '%s\n' "$(( (a > b) - (a < b) ))"
+}
+. "$1"
+post_upgrade "$2" "$3"
+'''
+        recipe = ROOT / 'aur/lobo-bin/lobo-bin.install'
+        for new, old, shows_note in (('0.1.10-1', '0.1.9-1', True), ('0.1.10-1', '0.1.5-1', True), ('0.1.10-2', '0.1.10-1', False),
+                                     ('0.1.9-1', '0.1.8-1', False)):
+            with self.subTest(new=new, old=old):
+                out = subprocess.check_output(['/bin/sh', '-c', hook, 'sh', str(recipe), new, old], text=True,
+                                              env=dict(os.environ, SHELL='/bin/sh'))
+                self.assertEqual('==> 0.1.10 repairs' in out, shows_note)
+                if shows_note:
+                    for text in ('several requests on one connection', 'left without reading', 'Stop lobo and start it again'):
+                        self.assertIn(text, out)
+
     def test_lobo_019_upgrade_boundary(self):
         hook = r'''
 vercmp() {
@@ -381,9 +402,9 @@ post_upgrade "$2" "$3"
                 self.assertIn('THIRD-PARTY-NOTICES', (ROOT / path).read_text())
 
     def test_lobo_byte_for_byte(self):
-        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.9',
-                            '--offline', '--mac-sha256', 'f942548449bbd6e2d2ab1a3a95f21493dc0c8dc8ac4e546df36fb03b02f51d73',
-                            '--linux-sha256', 'bf26a099bf66521604e6f3027b84189b16719d17a08c379761a6ba3d78ef8a78', '--check'],
+        p = subprocess.run([sys.executable, '-I', str(PACKAGE), '--product', 'lobo', '--version', '0.1.10',
+                            '--offline', '--mac-sha256', '8de1f2d9abaaba1ac06b7b2c5b50435b642418fdf92c2bb857731cec861a1715',
+                            '--linux-sha256', 'ebb72b8ad53597f1891ce72333e9b50ac7fba8648eaa560d7190e2ad2253f15c', '--check'],
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn('PASS packaging-byte-identity', p.stdout)
