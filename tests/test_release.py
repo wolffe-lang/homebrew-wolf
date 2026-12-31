@@ -390,6 +390,14 @@ post_upgrade "$2" "$3"
         for path in ('Formula/lobo.rb', 'aur/lobo-bin/PKGBUILD', 'aur/lobo-bin/.SRCINFO', 'aur/lobo-bin/lobo-bin.install'):
             self.assertIn(path, p.stdout)
 
+    def test_huddle_formula_byte_for_byte(self):
+        # The formula alone: the AUR has no huddle package.
+        digests = dict(MAC_SHA256='5044ac266f070861536a29ab66e2cc0e7e6799dd106bf7a503d7d758e15e74ad',
+                       LINUX_SHA256='358eca624696c52efadfd1482ddffd243625654f6ead9e911d27d9fc734bf90d')
+        made = runpy.run_path(str(PACKAGE))['generate']('huddle', '0.1.2', digests)
+        self.assertEqual((ROOT / 'Formula/huddle.rb').read_bytes(), made['Formula/huddle.rb'])
+        self.assertIn(b'"THIRD-PARTY-NOTICES"', made['Formula/huddle.rb'])
+
     def test_shared_workflow_never_publishes(self):
         text = (ROOT / '.github/workflows/tool-release.yml').read_text()
         self.assertNotIn('draft=false', text)

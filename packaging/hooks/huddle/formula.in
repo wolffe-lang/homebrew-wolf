@@ -1,0 +1,37 @@
+class Huddle < Formula
+  desc "Gzip-compatible compression and decompression written in wolf"
+  homepage "https://github.com/wolffe-lang/huddle"
+  license "GPL-3.0-or-later"
+  version "@@VERSION@@"
+
+  # Use the upstream executable built with its pinned toolchain.
+  on_macos do
+    depends_on macos: :sequoia
+
+    on_arm do
+      url "https://github.com/wolffe-lang/huddle/releases/download/v@@VERSION@@/huddle-@@VERSION@@-aarch64-apple-darwin.tar.gz"
+      sha256 "@@MAC_SHA256@@"
+    end
+  end
+
+  on_linux do
+    on_intel do
+      url "https://github.com/wolffe-lang/huddle/releases/download/v@@VERSION@@/huddle-@@VERSION@@-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "@@LINUX_SHA256@@"
+    end
+  end
+
+  def install
+    bin.install "huddle"
+    doc.install "BUILD.json", "README.md", "CHANGELOG.md", "wolf-toolchain.toml", "LICENSE", "LICENSE-TRAINING-DATA"@@BREW_NOTICES@@
+  end
+
+  test do
+    assert_equal "huddle #{version}", shell_output("#{bin}/huddle --version").lines.first.chomp
+    text = "huddle compression round trip\n" * 64
+    (testpath/"input.txt").write text
+    system bin/"huddle", "-n", "-k", "input.txt"
+    system bin/"huddle", "-t", "input.txt.gz"
+    assert_equal text, shell_output("#{bin}/huddle -d -c input.txt.gz")
+  end
+end

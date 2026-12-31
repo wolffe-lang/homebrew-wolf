@@ -1,0 +1,12 @@
+{
+  "name": "huddle",
+  "description": "Gzip-compatible compression and decompression written in wolf",
+  "license": "GPL-3.0-or-later",
+  "binaries": [
+    "huddle"
+  ],
+  "version_command": "huddle --version",
+  "hooks": {
+    "formula": "hooks/huddle/formula.in"
+  }
+}
