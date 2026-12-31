@@ -9,7 +9,7 @@ pkgbase = lobo-bin
 	depends = gcc-libs
 	depends = glibc>=2.34
 	optdepends = curl: to fetch a page from the server you just started
-	optdepends = nginx: lobo is differentially tested against it; the configs are interchangeable
+	optdepends = nginx: lobo is tested against it; lobo carries out part of its settings and names the others
 	provides = lobo=@@VERSION@@
 	conflicts = lobo
 	options = !strip
